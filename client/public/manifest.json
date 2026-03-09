@@ -1,0 +1,41 @@
+{
+  "name": "Cleo's Professional Pilot",
+  "short_name": "Cleo Pilot",
+  "description": "Driver onboarding portal for Cleo's Professional Pilot LLC — USDOT compliant onboarding.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#D4AF37",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Start Onboarding",
+      "short_name": "Onboard",
+      "description": "Begin driver onboarding",
+      "url": "/onboard",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Check Status",
+      "short_name": "Status",
+      "description": "Check your application status",
+      "url": "/status",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

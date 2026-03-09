@@ -9,6 +9,8 @@ import Onboard from "./pages/Onboard";
 import Success from "./pages/Success";
 import Verify from "./pages/Verify";
 import Admin from "./pages/Admin";
+import Status from "./pages/Status";
+import Renew from "./pages/Renew";
 
 function Router() {
   return (
@@ -18,6 +20,8 @@ function Router() {
       <Route path="/success" component={Success} />
       <Route path="/verify/:token" component={Verify} />
       <Route path="/admin" component={Admin} />
+      <Route path="/status" component={Status} />
+      <Route path="/renew" component={Renew} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

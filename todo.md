@@ -62,3 +62,22 @@
 ## Phase 8: Tests & Delivery
 - [x] Vitest tests for driver procedures (9 tests passing)
 - [x] Checkpoint save
+
+## Phase 9: Security & Email
+- [x] Move admin password to ADMIN_PASSWORD env variable
+- [x] Driver confirmation email after payment (QR + verify link)
+- [x] Driver approval email notification when Cleo approves
+- [x] tRPC sendEmail procedure using Resend/SMTP
+
+## Phase 10: Admin Enhancements
+- [x] Document viewer in admin (license/insurance/vehicle photos inline)
+- [x] Bulk PDF export (zip of all approved drivers)
+- [x] Analytics dashboard (revenue total, monthly signups, approval rate charts)
+
+## Phase 11: Driver Features
+- [x] Driver status check page (/status) — enter email to see application status
+- [x] Driver renewal/re-onboarding flow (update docs + pay again)
+
+## Phase 12: UI Polish
+- [x] Waveform visualizer on mic (animated bars while speaking)
+- [x] PWA manifest + service worker (Add to Home Screen)

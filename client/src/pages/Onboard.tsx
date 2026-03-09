@@ -210,30 +210,40 @@ const STEPS: Step[] = [
   },
 ];
 
-// ─── Waveform ─────────────────────────────────────────────────────────────────
+// ─── Waveform ───────────────────────────────────────────────────────────────
+
+// Heights cycle through different patterns to look organic
+const BAR_HEIGHTS = [
+  [0.3, 0.7, 1.0, 0.6, 0.9, 0.4, 0.8, 0.5, 0.7, 0.3, 0.6, 0.9],
+  [0.6, 0.4, 0.8, 1.0, 0.5, 0.9, 0.3, 0.7, 0.4, 0.8, 0.5, 0.6],
+  [0.9, 0.5, 0.3, 0.8, 0.6, 0.4, 1.0, 0.5, 0.9, 0.3, 0.7, 0.8],
+];
 
 function Waveform({ active }: { active: boolean }) {
-  if (!active) return null;
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setFrame((f) => (f + 1) % BAR_HEIGHTS.length), 120);
+    return () => clearInterval(id);
+  }, [active]);
+
   return (
-    <div className="flex items-center justify-center gap-1 h-8">
-      {[...Array(8)].map((_, i) => (
+    <div
+      className="flex items-end justify-center gap-0.5 overflow-hidden transition-all"
+      style={{ height: 36, width: 80, opacity: active ? 1 : 0 }}
+    >
+      {BAR_HEIGHTS[frame].map((h, i) => (
         <div
           key={i}
-          className="w-1 bg-primary rounded-full"
+          className="rounded-full bg-primary"
           style={{
-            height: "100%",
-            animation: `waveBar 0.8s ease-in-out infinite`,
-            animationDelay: `${i * 0.1}s`,
-            transformOrigin: "bottom",
+            width: 4,
+            height: `${Math.round(h * 32)}px`,
+            transition: "height 0.12s ease",
+            opacity: 0.7 + h * 0.3,
           }}
         />
       ))}
-      <style>{`
-        @keyframes waveBar {
-          0%, 100% { transform: scaleY(0.3); }
-          50% { transform: scaleY(1); }
-        }
-      `}</style>
     </div>
   );
 }

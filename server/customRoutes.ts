@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import multer from "multer";
 import { storagePut } from "./storage";
 import { updateDriverPayment, getDriverByStripeSession } from "./db";
+import { sendDriverConfirmationEmail } from "./email";
 import { notifyOwner } from "./_core/notification";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
@@ -70,13 +71,24 @@ export function registerCustomRoutes(app: Express) {
             session.payment_intent as string
           );
 
-          // Notify owner
-          const driverName = session.metadata?.driverName || "Unknown";
-          const driverEmail = session.metadata?.driverEmail || "";
-          await notifyOwner({
-            title: `Payment Confirmed — ${driverName}`,
-            content: `Driver ${driverName} (${driverEmail}) has completed payment of $150. Onboarding is now complete.`,
-          });
+          // Send confirmation email + notify owner
+          const driver = await getDriverByStripeSession(session.id);
+          if (driver) {
+            const appUrl = process.env.APP_URL || `https://${process.env.VITE_APP_ID || 'cleopilot'}.manus.space`;
+            await sendDriverConfirmationEmail({
+              fullName: driver.fullName,
+              email: driver.email,
+              phone: driver.phone,
+              qrToken: driver.qrToken,
+              verifyUrl: `${appUrl}/verify/${driver.qrToken}`,
+              vehicleYear: driver.vehicleYear,
+              vehicleMake: driver.vehicleMake,
+              vehicleModel: driver.vehicleModel,
+              vehiclePlate: driver.vehiclePlate,
+              licenseNumber: driver.licenseNumber,
+              licenseState: driver.licenseState,
+            });
+          }
         } catch (err) {
           console.error("[Webhook] Failed to update driver:", err);
         }

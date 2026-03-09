@@ -1,0 +1,64 @@
+# Cleo's Professional Pilot — Project TODO
+
+## Phase 1: Database & Dependencies
+- [x] Drivers table schema in drizzle/schema.ts
+- [x] Install jspdf, qrcode, stripe, multer packages
+- [x] Push DB migrations
+
+## Phase 2: Theme & Landing Page
+- [x] Black/gold global theme in index.css
+- [x] Landing page (Home.tsx) with "Begin Voice Onboarding" CTA
+- [x] App routing for all pages
+
+## Phase 3: Voice Onboarding Form (14 steps)
+- [x] Step 1: Welcome
+- [x] Step 2: Full Name
+- [x] Step 3: Phone Number
+- [x] Step 4: Email Address
+- [x] Step 5: Driver License Number
+- [x] Step 6: License State
+- [x] Step 7: License Expiry
+- [x] Step 8: Vehicle Type
+- [x] Step 9: Vehicle Plate
+- [x] Step 10: Vehicle Year/Make/Model
+- [x] Step 11: Insurance Expiry
+- [x] Step 12: Pilot Certification
+- [x] Step 13: BIPA Consent
+- [x] Step 14: Review & Confirm
+- [x] Document upload (license, insurance, vehicle photo)
+- [x] Web Speech API integration with manual fallback
+- [x] Gold pulsing border on mic active
+- [x] Progress bar
+
+## Phase 4: Stripe Payment & Success Page
+- [x] Stripe Checkout session creation ($150)
+- [x] Stripe webhook handler (payment_status, approval_status update)
+- [x] Success page with QR code display
+- [x] PDF compliance document generation (jsPDF)
+- [x] PDF includes QR code linking to verification page
+
+## Phase 5: Public Driver Verification Page
+- [x] Route: /verify/:token
+- [x] DOT officer view (compliance status, driver info)
+- [x] Business profile toggle view
+
+## Phase 6: Admin Dashboard
+- [x] Password-protected admin route
+- [x] Driver cards with all columns
+- [x] Search by name/email/phone
+- [x] Filter by status (All / Pending / Approved / Rejected)
+- [x] Approve / Reject actions
+- [x] Download PDF per driver
+- [x] View driver verify page link
+
+## Phase 7: Server-Side & Notifications
+- [x] tRPC procedures: createDriver, getDriver, listDrivers, updateDriverStatus, createCheckout
+- [x] Stripe webhook server endpoint (/api/stripe/webhook)
+- [x] File upload endpoint (/api/upload)
+- [x] Owner notification on new driver submission
+- [x] Owner notification on payment confirmation
+- [x] File upload to S3 storage
+
+## Phase 8: Tests & Delivery
+- [x] Vitest tests for driver procedures (9 tests passing)
+- [x] Checkpoint save

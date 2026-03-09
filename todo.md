@@ -81,3 +81,7 @@
 ## Phase 12: UI Polish
 - [x] Waveform visualizer on mic (animated bars while speaking)
 - [x] PWA manifest + service worker (Add to Home Screen)
+
+## Phase 13: Branding Update
+- [x] Upload Cleo's Professional Pilot branding image to CDN
+- [x] Set branding image as landing page hero background

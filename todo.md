@@ -85,3 +85,8 @@
 ## Phase 13: Branding Update
 - [x] Upload Cleo's Professional Pilot branding image to CDN
 - [x] Set branding image as landing page hero background
+
+## Phase 14: Core Services Section
+- [x] Research and define Cleo's core service offerings
+- [x] Design and build Core Services section in Home.tsx (below hero)
+- [x] Style with black/gold theme, icons, and responsive grid layout

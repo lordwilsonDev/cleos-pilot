@@ -170,6 +170,13 @@ export default defineConfig({
   },
   server: {
     host: true,
+    // Preview traffic is served through the managed HTTPS proxy. Tell the Vite
+    // client to reconnect to the current browser origin over secure WebSocket
+    // rather than attempting an unreachable localhost:5173 connection.
+    hmr: {
+      protocol: "wss",
+      clientPort: 443,
+    },
     allowedHosts: [
       ".manuspre.computer",
       ".manus.computer",

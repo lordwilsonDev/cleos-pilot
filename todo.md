@@ -96,3 +96,8 @@
 - [x] Confirm checkout handoff from onboarding and renewal journeys
 - [x] Confirm payment success and webhook status-update handling
 - [x] Add or update automated Stripe payment-flow tests
+
+## Phase 16: Vite Preview Connection Fix
+- [x] Inspect Vite HMR configuration for managed-preview compatibility
+- [x] Apply and validate a WebSocket connection fix for preview mode
+- [x] Add regression coverage or configuration validation for the fix

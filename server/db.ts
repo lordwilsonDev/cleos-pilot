@@ -125,9 +125,7 @@ export async function updateDriverPayment(
     .update(drivers)
     .set({
       paymentStatus: "paid",
-      approvalStatus: "approved",
       stripePaymentId,
-      approvedAt: new Date(),
     })
     .where(eq(drivers.stripeSessionId, sessionId));
 }

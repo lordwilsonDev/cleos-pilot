@@ -2,6 +2,13 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 
+const stripeMocks = vi.hoisted(() => ({
+  createCheckoutSession: vi.fn().mockResolvedValue({
+    id: "cs_test_123",
+    url: "https://checkout.stripe.com/pay/cs_test_123",
+  }),
+}));
+
 // Mock the database helpers
 vi.mock("./db", () => ({
   createDriver: vi.fn().mockResolvedValue({
@@ -63,7 +70,33 @@ vi.mock("./db", () => ({
   updateDriverStatus: vi.fn().mockResolvedValue(undefined),
   setDriverStripeSession: vi.fn().mockResolvedValue(undefined),
   updateDriverPayment: vi.fn().mockResolvedValue(undefined),
-  getDriverById: vi.fn().mockResolvedValue(null),
+  getDriverById: vi.fn().mockResolvedValue({
+    id: 1,
+    fullName: "John Smith",
+    phone: "2195551234",
+    email: "john@test.com",
+    licenseNumber: "D123456",
+    licenseState: "Indiana",
+    licenseExpiry: "2027-01-01",
+    vehicleType: "Pickup Truck",
+    vehiclePlate: "ABC1234",
+    vehicleYear: "2020",
+    vehicleMake: "Ford",
+    vehicleModel: "F-150",
+    insuranceExpiry: "2026-12-01",
+    pilotCertified: false,
+    bipaConsent: true,
+    bipaConsentTimestamp: new Date(),
+    paymentStatus: "pending",
+    approvalStatus: "pending",
+    stripePaymentId: null,
+    stripeSessionId: null,
+    documentUrls: null,
+    qrToken: "test-qr-token-abc123",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    approvedAt: null,
+  }),
   upsertUser: vi.fn().mockResolvedValue(undefined),
   getUserByOpenId: vi.fn().mockResolvedValue(undefined),
 }));
@@ -74,10 +107,7 @@ vi.mock("stripe", () => {
     default: vi.fn().mockImplementation(() => ({
       checkout: {
         sessions: {
-          create: vi.fn().mockResolvedValue({
-            id: "cs_test_123",
-            url: "https://checkout.stripe.com/pay/cs_test_123",
-          }),
+          create: stripeMocks.createCheckoutSession,
         },
       },
     })),
@@ -182,6 +212,10 @@ describe("driver.updateStatus", () => {
 });
 
 describe("driver.createCheckout", () => {
+  beforeEach(() => {
+    stripeMocks.createCheckoutSession.mockClear();
+  });
+
   it("creates a Stripe checkout session", async () => {
     const ctx = createPublicContext();
     const caller = appRouter.createCaller(ctx);
@@ -192,5 +226,21 @@ describe("driver.createCheckout", () => {
     });
     expect(result).toHaveProperty("url");
     expect(result.url).toContain("stripe.com");
+    expect(stripeMocks.createCheckoutSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "payment",
+        payment_method_types: ["card"],
+        customer_email: "john@test.com",
+        line_items: [
+          expect.objectContaining({
+            price_data: expect.objectContaining({
+              currency: "usd",
+              unit_amount: 15000,
+            }),
+            quantity: 1,
+          }),
+        ],
+      })
+    );
   });
 });

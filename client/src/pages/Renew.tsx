@@ -41,7 +41,7 @@ export default function Renew() {
     onSuccess: (data) => {
       if (data.url) {
         toast.success("Redirecting to payment...");
-        window.open(data.url, "_blank");
+        window.location.assign(data.url);
       }
     },
     onError: (e) => toast.error(e.message),

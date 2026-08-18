@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useSearch, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Download, QrCode, Phone, Loader2 } from "lucide-react";
+import { CheckCircle, Download, QrCode, Phone, Loader2, Clock3 } from "lucide-react";
 import QRCode from "qrcode";
 import type { Driver } from "../../../drizzle/schema";
 
@@ -17,7 +17,13 @@ export default function Success() {
 
   const { data: driver, isLoading } = trpc.driver.getBySession.useQuery(
     { sessionId },
-    { enabled: !!sessionId, retry: 3, retryDelay: 2000 }
+    {
+      enabled: !!sessionId,
+      retry: 3,
+      retryDelay: 2000,
+      refetchInterval: (query) => query.state.data?.paymentStatus === "paid" ? false : 2000,
+      refetchIntervalInBackground: false,
+    }
   );
 
   const verifyUrl = driver
@@ -170,6 +176,28 @@ export default function Success() {
           <CheckCircle className="w-12 h-12 text-primary mx-auto" />
           <h1 className="text-2xl font-bold text-foreground">Payment Received!</h1>
           <p className="text-muted-foreground">Your onboarding is being processed. You'll receive a confirmation shortly.</p>
+          <Link href="/">
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 w-full min-h-[48px]">
+              Return Home
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (driver.paymentStatus !== "paid") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center space-y-4 max-w-sm">
+          <Clock3 className="w-12 h-12 text-primary mx-auto" />
+          <h1 className="text-2xl font-bold text-foreground">Confirming Your Payment</h1>
+          <p className="text-muted-foreground">
+            Stripe has returned you to Cleo's portal. Your payment is being verified securely and this page will update automatically.
+          </p>
+          <div className="bg-primary/10 border border-primary/30 rounded-xl px-4 py-3 text-sm text-primary">
+            Do not submit another payment while confirmation is in progress.
+          </div>
           <Link href="/">
             <Button className="bg-primary text-primary-foreground hover:bg-primary/90 w-full min-h-[48px]">
               Return Home

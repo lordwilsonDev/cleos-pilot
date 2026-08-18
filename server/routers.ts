@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -99,6 +100,25 @@ const driverRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      if (!process.env.STRIPE_SECRET_KEY) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: "Payments are not configured yet. Please contact Cleo for assistance.",
+        });
+      }
+
+      const driver = await getDriverById(input.driverId);
+      if (!driver) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Driver application not found." });
+      }
+
+      if (driver.email.trim().toLowerCase() !== input.email.trim().toLowerCase()) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Checkout details do not match this driver application.",
+        });
+      }
+
       const appUrl =
         process.env.APP_URL ||
         `${ctx.req.protocol}://${ctx.req.headers.host}`;
@@ -106,7 +126,8 @@ const driverRouter = router({
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
         mode: "payment",
-        customer_email: input.email,
+        customer_email: driver.email,
+        client_reference_id: String(driver.id),
         line_items: [
           {
             price_data: {
@@ -121,15 +142,16 @@ const driverRouter = router({
           },
         ],
         metadata: {
-          driverId: String(input.driverId),
-          driverName: input.name,
-          driverEmail: input.email,
+          driverId: String(driver.id),
+          driverName: driver.fullName,
+          driverEmail: driver.email,
+          paymentPurpose: "driver_onboarding",
         },
         success_url: `${appUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${appUrl}/onboard`,
       });
 
-      await setDriverStripeSession(input.driverId, session.id);
+      await setDriverStripeSession(driver.id, session.id);
       return { url: session.url! };
     }),
 

@@ -90,3 +90,9 @@
 - [x] Research and define Cleo's core service offerings
 - [x] Design and build Core Services section in Home.tsx (below hero)
 - [x] Style with black/gold theme, icons, and responsive grid layout
+
+## Phase 15: Stripe Payment Verification
+- [x] Verify fixed $150 Stripe Checkout session configuration
+- [x] Confirm checkout handoff from onboarding and renewal journeys
+- [x] Confirm payment success and webhook status-update handling
+- [x] Add or update automated Stripe payment-flow tests

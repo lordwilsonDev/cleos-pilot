@@ -47,7 +47,11 @@ export function registerCustomRoutes(app: Express) {
         if (webhookSecret && sig) {
           event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
         } else {
-          // Dev mode: parse body directly
+          if (process.env.NODE_ENV === "production") {
+            res.status(500).json({ error: "Stripe webhook signing secret is not configured." });
+            return;
+          }
+          // Local development only: accept an unsigned fixture event.
           event = JSON.parse(req.body.toString()) as Stripe.Event;
         }
       } catch (err: any) {
@@ -63,8 +67,15 @@ export function registerCustomRoutes(app: Express) {
         return;
       }
 
-      if (event.type === "checkout.session.completed") {
+      if (
+        event.type === "checkout.session.completed" ||
+        event.type === "checkout.session.async_payment_succeeded"
+      ) {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (session.payment_status !== "paid") {
+          res.json({ received: true, paymentPending: true });
+          return;
+        }
         try {
           await updateDriverPayment(
             session.id,
